@@ -176,7 +176,9 @@ body.kid #menu{grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr)
 <button id="b-kid">เปิดโหมดเด็ก</button>
 </div>
 <h2>เสียง</h2>
-<button id="b-snd" aria-pressed="true"></button> <button id="b-try">ลองฟังเสียงคิดเงิน</button>
+<button id="b-snd" aria-pressed="true"></button>
+<p style="margin:14px 0 8px;font-weight:600">เสียงตอนคิดเงินเสร็จ (แตะเพื่อเลือกและฟัง)</p>
+<div id="tunes" style="display:flex;flex-wrap:wrap;gap:8px"></div>
 <h2>เมนูและราคา</h2>
 <div id="rows"></div>
 <button id="add">+ เพิ่มเมนู</button>
@@ -260,7 +262,7 @@ function breakdown(n){n=Math.round(n);const out=[];for(const d of [1000,500,100,
 
 /* ---------- state ---------- */
 const SAMPLE=[['ไก่ป๊อบ','popcorn'],['นักเก็ต','nugget'],['เฟรนช์ฟรายส์','friespic']].map(([n,ic],i)=>({id:'b'+i,n,p:50,ic}));
-let S={name:'บูทของทอด',menu:SAMPLE,pp:'',orders:{},pending:{},cfgEdited:false,sample:false,kid:false,pin:'',snd:true};
+let S={name:'บูทของทอด',menu:SAMPLE,pp:'',orders:{},pending:{},cfgEdited:false,sample:false,kid:false,pin:'',snd:true,tune:'bell'};
 try{const l=JSON.parse(localStorage.getItem('boothpos1')||'null');if(l)S=Object.assign(S,l,l.mv===3?{}:{menu:SAMPLE,sample:false})}catch(e){}
 S.mv=3;
 const saveLocal=()=>{try{localStorage.setItem('boothpos1',JSON.stringify(S))}catch(e){}};
@@ -339,12 +341,28 @@ function ask(title,text,yes,fn){open(`<h3>${title}</h3><p style="margin:0">${tex
 /* ---------- sound (made in code, no files, works offline) ---------- */
 let ac=null;
 function tone(f,at,len,vol,type){const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+0.008);g.gain.exponentialRampToValueAtTime(0.0001,t+len);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+len+0.02)}
-function sound(k){
+function noise(at,len,vol,freq){const n=Math.floor(ac.sampleRate*len),b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);const c=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();c.buffer=b;f.type='bandpass';f.frequency.value=freq;g.gain.value=vol;c.connect(f).connect(g).connect(ac.destination);c.start(ac.currentTime+at)}
+const TUNES={
+ bell:['กริ๊ง',()=>{tone(1319,0,.1,.3,'triangle');[[2093,.3],[2637,.21],[4186,.09]].forEach(([f,v])=>tone(f,.11,.9,v))}],
+ register:['ลิ้นชักเงิน',()=>{noise(0,.06,.9,1800);noise(.09,.07,.9,1200);[[2489,.3],[3136,.22],[4978,.1]].forEach(([f,v])=>tone(f,.2,1.1,v));noise(.42,.16,.5,600)}],
+ coin:['เก็บเหรียญ',()=>{tone(1175,0,.09,.16,'square');tone(1760,.09,.55,.16,'square')}],
+ win:['ชนะเลย',()=>{[523,659,784].forEach((f,i)=>tone(f,i*.1,.16,.28,'triangle'));[1047,1319,1568].forEach(f=>tone(f,.32,.7,.16,'triangle'))}],
+ ding:['ติ๊งต่อง',()=>{tone(1319,0,.7,.35);tone(1047,.32,1,.35)}],
+ pop:['ป๊อป ป๊อป',()=>{[420,560,760].forEach((f,i)=>tone(f,i*.11,.1,.4))}],
+ talk:['พูดภาษาไทย',null]
+};
+function talk(chg){
+  const y=window.speechSynthesis;if(!y)return false;
+  const v=y.getVoices().find(v=>/^th/i.test(v.lang));if(!v)return false;
+  y.cancel();const u=new SpeechSynthesisUtterance(chg>0?'ทอน '+chg+' บาท ขอบคุณค่ะ':'ขอบคุณค่ะ');u.lang='th-TH';u.voice=v;y.speak(u);return true;
+}
+try{window.speechSynthesis&&speechSynthesis.getVoices()}catch(e){}
+function sound(k,chg){
   if(!S.snd)return;
   try{
+    if(k==='sale'&&S.tune==='talk'&&talk(chg||0))return;
     ac=ac||new (window.AudioContext||window.webkitAudioContext)();
-    const go=()=>{if(k==='tap')tone(880,0,.07,.18);
-      else{tone(1319,0,.1,.3,'triangle');[[2093,.5],[2637,.35],[4186,.15]].forEach(([f,v])=>tone(f,.11,.9,v*.6))}};
+    const go=()=>k==='tap'?tone(880,0,.07,.18):((TUNES[S.tune]||TUNES.bell)[1]||TUNES.bell[1])();
     ac.state==='running'?go():ac.resume().then(go).catch(()=>{});
   }catch(e){}
 }
@@ -365,7 +383,7 @@ function finish(pay,got){
   const items=Object.entries(cart).map(([id,q])=>{const m=S.menu.find(x=>x.id===id);return m&&{n:m.n,p:m.p,q}}).filter(Boolean);
   const o={id:uid('o'),t:Date.now(),items,total:cartTotal(),pay,got:got||null,void:false};
   S.orders[o.id]=o;S.pending[o.id]=o;saveLocal();flush();
-  sound('sale');cart={};close();render();
+  sound('sale',pay==='cash'&&got>o.total?got-o.total:0);cart={};close();render();
   live('thanks',{items:o.items.map(x=>({...x,ic:iconKey({n:x.n,ic:(S.menu.find(m=>m.n===x.n)||{}).ic})})),total:o.total,change:pay==='cash'&&got>o.total?got-o.total:0});
   toast((S.kid?'ขายสำเร็จ! ':'บันทึกแล้ว ')+'ออเดอร์ #'+orderNo(o.id)+(pay==='cash'&&got>o.total?' · ทอน '+fmt(got-o.total):''));
 }
@@ -447,8 +465,11 @@ let cfgT;
 function cfgChanged(){S.cfgEdited=true;S.sample=false;saveLocal();render();clearTimeout(cfgT);cfgT=setTimeout(pushCfg,600)}
 function pushCfg(){if(!db)return;db.doc('config/main').set({name:S.name,menu:S.menu,pp:S.pp}).then(()=>{S.cfgEdited=false;saveLocal()}).catch(()=>{})}
 const rSnd=()=>{$('#b-snd').textContent=S.snd?'เสียง: เปิดอยู่':'เสียง: ปิดอยู่';$('#b-snd').setAttribute('aria-pressed',S.snd)};
-$('#b-snd').onclick=()=>{S.snd=!S.snd;saveLocal();rSnd();sound('sale')};rSnd();
-$('#b-try').onclick=()=>{if(!S.snd)toast('เสียงปิดอยู่ กดเปิดก่อน');sound('sale')};
+const rTunes=()=>{$('#tunes').innerHTML=Object.entries(TUNES).map(([k,v])=>`<button data-t="${k}" aria-pressed="${S.tune===k}"${S.tune===k?' style="background:var(--red);color:#fff"':''}>${v[0]}</button>`).join('')};
+$('#b-snd').onclick=()=>{S.snd=!S.snd;saveLocal();rSnd();sound('sale',50)};rSnd();rTunes();
+$('#tunes').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.tune=b.dataset.t;S.snd=true;saveLocal();rSnd();rTunes();
+  if(S.tune==='talk'&&!(window.speechSynthesis&&speechSynthesis.getVoices().some(v=>/^th/i.test(v.lang))))toast('เครื่องนี้ไม่มีเสียงพูดไทย จะใช้เสียงกริ๊งแทน');
+  sound('sale',50)};
 $('#i-name').onchange=e=>{S.name=e.target.value.trim()||'บูทของทอด';cfgChanged()};
 $('#i-pp').onchange=e=>{S.pp=e.target.value.replace(/\D/g,'');cfgChanged()};
 $('#rows').onchange=e=>{const r=e.target.closest('.row'),m=r&&S.menu.find(x=>x.id===r.dataset.id);if(!m)return;const k=e.target.dataset.k;

@@ -1,5 +1,5 @@
 // เปลี่ยนเลขเวอร์ชันทุกครั้งที่แก้ไฟล์ เพื่อให้ iPad โหลดของใหม่
-const CACHE = 'booth-pos-v5';
+const CACHE = 'booth-pos-v6';
 const FILES = ['./', './index.html', './qrcode.min.js', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png', './menu-popcorn.jpg', './menu-nugget.jpg', './menu-fries.jpg'];
 
 self.addEventListener('install', e => {
