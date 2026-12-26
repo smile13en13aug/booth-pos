@@ -70,6 +70,7 @@ body.kid #menu{grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr)
 #menu .tile:active{border-color:var(--red)}
 .tile img{width:100%;aspect-ratio:1;object-fit:cover;pointer-events:none;margin-bottom:6px}
 .tile b{font-size:26px;font-weight:600;flex:none}
+.tile b u{text-decoration:none;display:inline-block}
 .tile span{font-size:32px;line-height:1.1}
 .tile span.np{font-size:19px}
 .tile i{top:12px;right:12px;min-width:52px;height:52px;border-radius:26px;font-size:28px}
@@ -79,6 +80,8 @@ body.kid #menu{grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr)
 @media(min-width:760px) and (max-width:1000px){#menu,body.kid #menu{grid-template-columns:minmax(0,1fr)}#menu .tile{display:grid;grid-template-columns:52% minmax(0,1fr);grid-template-rows:1fr auto auto 1fr;column-gap:12px;padding:0}.tile img{grid-row:1/-1;margin:0}.tile b{grid-row:2;grid-column:2}.tile span{grid-row:3;grid-column:2}}
 @media(min-width:1001px){#menu.many,body.kid #menu.many{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(min-width:760px) and (max-width:1000px){#menu.many .tile{grid-template-columns:44% minmax(0,1fr)}}
+@media(min-width:1001px){#menu.lots,body.kid #menu.lots{grid-template-columns:repeat(4,minmax(0,1fr))}#menu.lots{grid-auto-rows:auto;align-content:safe center}#menu.lots .tile img{flex:none;aspect-ratio:1}#menu.lots .tile b{font-size:22px;padding:0 6px;min-height:54px;display:flex;flex-wrap:wrap;justify-content:center;align-content:center;column-gap:6px}#menu.lots .tile i{min-width:44px;height:44px;font-size:24px}}
+@media(min-width:760px) and (max-width:1000px){#menu.lots{align-content:safe center}#menu.lots .tile{grid-template-columns:32% minmax(0,1fr);min-height:0}#menu.lots .tile b{font-size:23px}}
 @media(max-width:699px){#menu,body.kid #menu{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-content:start}#menu .tile{padding:0 0 14px}.tile b{font-size:18px}.tile span{font-size:22px}.tile span.np{font-size:15px}.tile i{top:12px;right:12px;min-width:38px;height:38px;font-size:20px}}
 .note{grid-column:1/-1;margin:4px 0 0;font-size:14px;color:var(--mute)}
 #cart{background:var(--card);border-left:2px solid var(--line);display:flex;flex-direction:column;padding:16px;gap:10px}
@@ -245,6 +248,8 @@ const ICONS={
  friespic:['เฟรนช์ฟรายส์',PIC('fries')],
  cheese:['ชีสดิป',PIC('cheese')],
  noodle:['หมี่ไก่ฉีก',PIC('noodle')],
+ mix:['รวมของทอด ชุดใหญ่',PIC('mix')],
+ mixs:['รวมของทอด ชุดเล็ก',PIC('mixs')],
  chicken:['ไก่ทอด',B+'<path d="M26 40 12 54" stroke="#f3e6cf" stroke-width="7" stroke-linecap="round"/><circle cx="9" cy="52" r="5" fill="#f3e6cf"/><circle cx="14" cy="57" r="5" fill="#f3e6cf"/><ellipse cx="37" cy="25" rx="20" ry="17" transform="rotate(-35 37 25)" fill="#b8661f"/><ellipse cx="33" cy="21" rx="12" ry="8" transform="rotate(-35 33 21)" fill="#e39a3f"/><circle cx="44" cy="30" r="2.5" fill="#8f4c14"/><circle cx="38" cy="36" r="2" fill="#8f4c14"/>'+E],
  wing:['ปีกไก่',B+'<path d="M6 40Q10 20 28 22Q44 8 58 22Q60 38 44 42Q30 54 14 50Q6 48 6 40Z" fill="#b8661f"/><path d="M14 38Q18 28 30 30Q42 20 52 26" stroke="#e39a3f" stroke-width="6" fill="none" stroke-linecap="round"/>'+E],
  fries:['เฟรนช์ฟรายส์ (ภาพวาด)',B+'<g fill="#ffd23f" stroke="#e0a800" stroke-width="1"><rect x="18" y="8" width="6" height="30" rx="2" transform="rotate(-8 21 23)"/><rect x="26" y="4" width="6" height="32" rx="2"/><rect x="34" y="6" width="6" height="32" rx="2" transform="rotate(6 37 22)"/><rect x="41" y="10" width="6" height="28" rx="2" transform="rotate(12 44 24)"/></g><path d="M14 28H50L45 60H19Z" fill="#d2331c"/><path d="M14 28H50L49 34H15Z" fill="#a8240f"/><circle cx="32" cy="46" r="6" fill="#ffd23f"/>'+E],
@@ -256,7 +261,7 @@ const ICONS={
  cup:['เครื่องดื่ม',B+'<path d="M38 2 34 18" stroke="#d2331c" stroke-width="4" stroke-linecap="round"/><path d="M16 18H48L44 60H20Z" fill="#ff8a3d"/><rect x="14" y="14" width="36" height="7" rx="3" fill="#fff4e0" stroke="#e3c79c" stroke-width="2"/><path d="M19 34H45L44 44H20Z" fill="#fff4e0"/>'+E],
  plate:['อื่น ๆ',B+'<ellipse cx="32" cy="44" rx="28" ry="11" fill="#fff4e0" stroke="#e3c79c" stroke-width="2"/><ellipse cx="22" cy="36" rx="9" ry="7" fill="#c98a2e"/><ellipse cx="38" cy="34" rx="10" ry="8" fill="#b8661f"/><ellipse cx="32" cy="40" rx="8" ry="6" fill="#e8b04a"/>'+E]
 };
-const RULES=[[/หมี่/,'noodle'],[/ชีส/,'cheese'],[/ป[๊๋]?อ[บป]/,'popcorn'],[/นัก/,'nugget'],[/เฟรน|ฟราย|ไฟร/,'friespic'],[/ปีก/,'wing'],[/ไก่/,'chicken'],[/เฟรนช์|ฟราย|มันฝรั่ง|มันทอด/,'fries'],[/ลูกชิ้น|ทอดมัน/,'ball'],[/ไส้กรอก|ฮอทดอก/,'sausage'],[/เกี๊ยว|ปอเปี๊ยะ|ซาโมซ่า/,'dumpling'],[/หอม|วง|ปลาหมึก/,'ring'],[/น้ำเปล่า|น้ำดื่ม/,'water'],[/น้ำ|ชา|กาแฟ|โค้ก|นม|โซดา/,'cup']];
+const RULES=[[/รวม.*เล็ก/,'mixs'],[/รวม/,'mix'],[/หมี่/,'noodle'],[/ชีส/,'cheese'],[/ป[๊๋]?อ[บป]/,'popcorn'],[/นัก/,'nugget'],[/เฟรน|ฟราย|ไฟร/,'friespic'],[/ปีก/,'wing'],[/ไก่/,'chicken'],[/เฟรนช์|ฟราย|มันฝรั่ง|มันทอด/,'fries'],[/ลูกชิ้น|ทอดมัน/,'ball'],[/ไส้กรอก|ฮอทดอก/,'sausage'],[/เกี๊ยว|ปอเปี๊ยะ|ซาโมซ่า/,'dumpling'],[/หอม|วง|ปลาหมึก/,'ring'],[/น้ำเปล่า|น้ำดื่ม/,'water'],[/น้ำ|ชา|กาแฟ|โค้ก|นม|โซดา/,'cup']];
 const iconKey=m=>m.ic&&ICONS[m.ic]?m.ic:(RULES.find(r=>r[0].test(m.n))||[0,'plate'])[1];
 const icon=m=>ICONS[iconKey(m)][1];
 
@@ -266,13 +271,14 @@ const cash=v=>`<span class="${MONEY[v][1]}" style="--c:${MONEY[v][0]}">${v}</spa
 function breakdown(n){n=Math.round(n);const out=[];for(const d of [1000,500,100,50,20,10,5,2,1]){const k=Math.floor(n/d);if(k){out.push([d,k]);n-=k*d}}return out}
 
 /* ---------- state ---------- */
-const SAMPLE=[['ไก่ป๊อบ','popcorn'],['นักเก็ต','nugget'],['เฟรนช์ฟรายส์','friespic'],['ชีสดิป','cheese',15],['หมี่ไก่ฉีก','noodle',60]].map(([n,ic,p],i)=>({id:'b'+i,n,p:p??50,ic}));
+const SAMPLE=[['ไก่ป๊อบ','popcorn'],['นักเก็ต','nugget'],['เฟรนช์ฟรายส์','friespic'],['ชีสดิป','cheese',15],['หมี่ไก่ฉีก','noodle',60],['รวมของทอด ชุดใหญ่','mix',0],['รวมของทอด ชุดเล็ก','mixs',0]].map(([n,ic,p],i)=>({id:'b'+i,n,p:p??50,ic}));
 let S={name:'บูทของทอด',menu:SAMPLE,pp:'',orders:{},pending:{},cfgEdited:false,sample:false,kid:false,pin:'',snd:true,tune:'bell'};
 try{const l=JSON.parse(localStorage.getItem('boothpos1')||'null');if(l)S=Object.assign(S,l,l.mv>=3?{}:{menu:SAMPLE,sample:false})}catch(e){}
 if(S.mv===3&&!S.menu.some(m=>/ชีส/.test(m.n)))S.menu.push(SAMPLE[3]);
 if(S.mv===3||S.mv===4){const m=S.menu.find(m=>/หมี่/.test(m.n));if(m)m.ic='noodle';else S.menu.push({...SAMPLE[4]})}
 if(S.mv===5)S.menu.forEach(m=>{if(/หมี่/.test(m.n)&&!m.p)m.p=60});
-S.mv=6;
+if(S.mv>=3&&S.mv<=6)[5,6].forEach(i=>{const x=SAMPLE[i];const m=S.menu.find(m=>/รวม/.test(m.n)&&/เล็ก/.test(m.n)===(i===6));if(m)m.ic=x.ic;else S.menu.push({...x})});
+S.mv=7;
 const saveLocal=()=>{try{localStorage.setItem('boothpos1',JSON.stringify(S))}catch(e){}};
 saveLocal();
 let cart={},db=null,dbOk=false,view='sell',liveMode=null;
@@ -301,8 +307,8 @@ function setSync(){
 
 /* ---------- render ---------- */
 function rMenu(){
-  $('#menu').classList.toggle('many',S.menu.length>4);
-  $('#menu').innerHTML=S.menu.map(m=>`<button class="tile" data-id="${esc(m.id)}">${icon(m)}<b>${esc(m.n)}</b><span${m.p?'':' class="np"'}>${m.p?fmt(m.p):'แตะเพื่อตั้งราคา'}</span>${cart[m.id]?`<i>${cart[m.id]}</i>`:''}</button>`).join('')+(S.sample&&!S.kid?'<p class="note">เมนูตัวอย่าง แก้ชื่อ ราคา และรูปได้ในแท็บตั้งค่า</p>':'');
+  $('#menu').classList.toggle('many',S.menu.length>4);$('#menu').classList.toggle('lots',S.menu.length>6);
+  $('#menu').innerHTML=S.menu.map(m=>`<button class="tile" data-id="${esc(m.id)}">${icon(m)}<b>${esc(m.n).split(' ').map(w=>`<u>${w}</u>`).join(' ')}</b><span${m.p?'':' class="np"'}>${m.p?fmt(m.p):'แตะเพื่อตั้งราคา'}</span>${cart[m.id]?`<i>${cart[m.id]}</i>`:''}</button>`).join('')+(S.sample&&!S.kid?'<p class="note">เมนูตัวอย่าง แก้ชื่อ ราคา และรูปได้ในแท็บตั้งค่า</p>':'');
 }
 function rCart(){
   const ids=Object.keys(cart).filter(id=>S.menu.some(m=>m.id===id));

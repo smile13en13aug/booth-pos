@@ -1,6 +1,6 @@
 // เปลี่ยนเลขเวอร์ชันทุกครั้งที่แก้ไฟล์ เพื่อให้ iPad โหลดของใหม่
-const CACHE = 'booth-pos-v10';
-const FILES = ['./', './index.html', './qrcode.min.js', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png', './menu-popcorn.jpg', './menu-nugget.jpg', './menu-fries.jpg', './menu-cheese.jpg', './menu-noodle.jpg'];
+const CACHE = 'booth-pos-v11';
+const FILES = ['./', './index.html', './qrcode.min.js', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png', './menu-popcorn.jpg', './menu-nugget.jpg', './menu-fries.jpg', './menu-cheese.jpg', './menu-noodle.jpg', './menu-mix.jpg', './menu-mixs.jpg'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, {cache: 'reload'})))).then(() => self.skipWaiting()));
