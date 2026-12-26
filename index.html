@@ -271,14 +271,15 @@ const cash=v=>`<span class="${MONEY[v][1]}" style="--c:${MONEY[v][0]}">${v}</spa
 function breakdown(n){n=Math.round(n);const out=[];for(const d of [1000,500,100,50,20,10,5,2,1]){const k=Math.floor(n/d);if(k){out.push([d,k]);n-=k*d}}return out}
 
 /* ---------- state ---------- */
-const SAMPLE=[['ไก่ป๊อบ','popcorn'],['นักเก็ต','nugget'],['เฟรนช์ฟรายส์','friespic'],['ชีสดิป','cheese',15],['หมี่ไก่ฉีก','noodle',60],['รวมของทอด ชุดใหญ่','mix',0],['รวมของทอด ชุดเล็ก','mixs',0]].map(([n,ic,p],i)=>({id:'b'+i,n,p:p??50,ic}));
+const SAMPLE=[['ไก่ป๊อบ','popcorn'],['นักเก็ต','nugget'],['เฟรนช์ฟรายส์','friespic'],['ชีสดิป','cheese',15],['หมี่ไก่ฉีก','noodle',60],['รวมของทอด ชุดใหญ่','mix',100],['รวมของทอด ชุดเล็ก','mixs',50]].map(([n,ic,p],i)=>({id:'b'+i,n,p:p??50,ic}));
 let S={name:'บูทของทอด',menu:SAMPLE,pp:'',orders:{},pending:{},cfgEdited:false,sample:false,kid:false,pin:'',snd:true,tune:'bell'};
 try{const l=JSON.parse(localStorage.getItem('boothpos1')||'null');if(l)S=Object.assign(S,l,l.mv>=3?{}:{menu:SAMPLE,sample:false})}catch(e){}
 if(S.mv===3&&!S.menu.some(m=>/ชีส/.test(m.n)))S.menu.push(SAMPLE[3]);
 if(S.mv===3||S.mv===4){const m=S.menu.find(m=>/หมี่/.test(m.n));if(m)m.ic='noodle';else S.menu.push({...SAMPLE[4]})}
 if(S.mv===5)S.menu.forEach(m=>{if(/หมี่/.test(m.n)&&!m.p)m.p=60});
 if(S.mv>=3&&S.mv<=6)[5,6].forEach(i=>{const x=SAMPLE[i];const m=S.menu.find(m=>/รวม/.test(m.n)&&/เล็ก/.test(m.n)===(i===6));if(m)m.ic=x.ic;else S.menu.push({...x})});
-S.mv=7;
+if(S.mv<=7)S.menu.forEach(m=>{if(/รวม/.test(m.n)&&!m.p)m.p=/เล็ก/.test(m.n)?50:100});
+S.mv=8;
 const saveLocal=()=>{try{localStorage.setItem('boothpos1',JSON.stringify(S))}catch(e){}};
 saveLocal();
 let cart={},db=null,dbOk=false,view='sell',liveMode=null;
